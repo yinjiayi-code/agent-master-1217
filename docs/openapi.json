@@ -1,7 +1,7 @@
 {
     "openapi": "3.1.0",
     "info": {
-        "title": "辰光Agent",
+        "title": "融创Agent",
         "version": "1.0.0"
     },
     "paths": {

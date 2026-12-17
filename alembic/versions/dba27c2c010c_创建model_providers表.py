@@ -28,9 +28,9 @@ def upgrade() -> None:
     sa.Column('endpoint', sa.String(length=500), nullable=False, comment='API端点地址'),
     sa.Column('api_key', sa.Text(), nullable=True, comment='API密钥（加密存储）'),
     sa.Column('description', sa.String(length=500), nullable=True, comment='供应商描述'),
-    sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
-    sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='创建时间'),
-    sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='更新时间'),
+    sa.Column('id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), autoincrement=True, nullable=False),
+    sa.Column('created_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='创建时间'),
+    sa.Column('updated_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='更新时间'),
     sa.PrimaryKeyConstraint('id')
     )
     # ### end Alembic commands ###

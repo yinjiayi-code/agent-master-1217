@@ -1,16 +1,16 @@
-# 辰光Agent平台
+# 融创Agent平台
 
 企业级AI Agent管理平台，提供Agent全生命周期管理、知识库管理、Prompt工程、模型管理、工具编排、对话日志分析等能力。
 
 ## 技术栈
 
-React 18 + TypeScript + Vite + Shadcn UI + Tailwind CSS + React Router
+React 19 + TypeScript + Vite + Shadcn UI + Tailwind CSS + React Router
 
 ## 快速开始
 
 ```bash
 #  node版本： v22.18.0
-cd chenguang-agent-platform
+cd rongchuang-agent-platform
 npm install
 npm run dev
 ```

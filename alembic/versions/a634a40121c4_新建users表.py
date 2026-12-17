@@ -26,9 +26,9 @@ def upgrade() -> None:
     sa.Column('email', sa.String(length=100), nullable=False, comment='邮箱'),
     sa.Column('hashed_password', sa.String(length=255), nullable=False, comment='密码哈希'),
     sa.Column('is_active', sa.Boolean(), nullable=False, comment='是否启用'),
-    sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
-    sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='创建时间'),
-    sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='更新时间'),
+    sa.Column('id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), autoincrement=True, nullable=False),
+    sa.Column('created_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='创建时间'),
+    sa.Column('updated_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='更新时间'),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_users_email'), 'users', ['email'], unique=True)

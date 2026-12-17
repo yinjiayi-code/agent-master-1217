@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     APP_DEBUG: bool = True
 
+    DB_BACKEND: str = "sqlite"  # sqlite = 本地免 Docker 开发；mysql = 正式部署，需在 .env 里填 DB_* 并 pip install asyncmy
     DB_HOST: str = "127.0.0.1"
     DB_PORT: int = 3306
     DB_USER: str = "root"
@@ -32,11 +33,15 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self) -> str:
-        return (
-            f"mysql+asyncmy://{self.DB_USER}:{self.DB_PASSWORD}"
-            f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
-            f"?charset=utf8mb4"
-        )
+        # 默认 SQLite：本地免 Docker 开发，无需装 MySQL
+        # .env 里设 DB_BACKEND=mysql 即切回 MySQL（正式部署，需 pip install asyncmy）
+        if self.DB_BACKEND.lower() == "mysql":
+            return (
+                f"mysql+asyncmy://{self.DB_USER}:{self.DB_PASSWORD}"
+                f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+                f"?charset=utf8mb4"
+            )
+        return "sqlite+aiosqlite:///./rongchuang.db"
 
     # 指定环境变量文件
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}

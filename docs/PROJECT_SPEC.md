@@ -1,4 +1,4 @@
-# 辰光Agent平台 — 项目说明书
+# 融创Agent平台 — 项目说明书
 
 > 本文档旨在帮助开发者快速理解项目全貌，以便高效地修改和扩展代码。
 
@@ -6,13 +6,13 @@
 
 ## 一、项目概述
 
-辰光Agent平台是一个**企业级AI Agent管理平台**，提供Agent全生命周期管理、知识库(RAG)管理、Prompt工程、模型管理、工具编排、对话日志分析等能力。
+融创Agent平台是一个**企业级AI Agent管理平台**，提供Agent全生命周期管理、知识库(RAG)管理、Prompt工程、模型管理、工具编排、对话日志分析等能力。
 
 项目采用**前后端分离**架构：
 - **后端**：Python 3.13 + FastAPI（异步），位于根目录 `src/`
 - **前端**：React 19 + TypeScript + Vite，位于 `app/` 目录
-- **数据库**：MySQL（通过 SQLAlchemy 异步 ORM）
-- **缓存**：Redis（验证码存储等）
+- **数据库**：默认 SQLite（本地免 Docker 开发）；`.env` 设 `DB_BACKEND=mysql` 可切回 MySQL（正式部署，通过 SQLAlchemy 异步 ORM）
+- **缓存**：默认 fakeredis（内存实现，接口与 Redis 一致）；Docker 里跑真实 Redis 时无需改代码
 - **数据库迁移**：Alembic
 
 ### 当前开发状态
@@ -20,16 +20,18 @@
 | 层 | 状态 |
 |---|---|
 | 后端 — RBAC模块（用户/角色/权限/认证/验证码） | ✅ 已实现 |
-| 后端 — Agent/模型/Prompt/知识库/工具等业务模块 | ❌ 待实现 |
+| 后端 — Agent/模型/供应商/Prompt/知识库/工具模块 | ✅ 已实现（11 个模块、76 条路由，见 §九 校准说明） |
+| 后端 — 对话日志、数据统计 | ❌ 未实现（`src/modules/` 下无对应模块） |
+| 后端 — 接口级授权（RBAC 生效） | ❌ 未实现（76 条路由中仅 2 处挂 `get_current_user`，见 `docs/prd/PROJECT_SPEC_V2.md`） |
 | 前端 — 全部页面UI + Mock数据 | ✅ 已实现 |
-| 前端 — 对接真实后端API | ❌ 待实现（已预留API层） |
+| 前端 — 对接真实后端API | ✅ API 层已接；`VITE_USE_MOCK` 默认开启 mock，需显式设为 `false` 才走真实后端 |
 
 ---
 
 ## 二、目录结构
 
 ```
-chenguang-agent-platform/
+rongchuang-agent-platform/
 ├── .env / .env.example          # 后端环境变量
 ├── alembic.ini                  # Alembic配置
 ├── alembic/                     # 数据库迁移脚本
@@ -182,14 +184,14 @@ Users ──M:N──> Roles ──M:N──> Permissions
 通过 `.env` 文件 + `pydantic-settings` 管理：
 
 ```env
-APP_NAME=辰光Agent
+APP_NAME=融创Agent
 APP_ENV=dev
 APP_DEBUG=true
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=123456
-DB_NAME=chenguang
+DB_NAME=rongchuang
 REDIS_HOST=localhost
 REDIS_PORT=6379
 REDIS_PASSWORD=123456
@@ -198,7 +200,9 @@ LOG_LEVEL=DEBUG
 LOG_DIR=logs
 ```
 
-数据库连接串自动拼接：`mysql+asyncmy://{user}:{password}@{host}:{port}/{db}?charset=utf8mb4`
+数据库连接串自动拼接：
+- 默认（`DB_BACKEND=sqlite`）：`sqlite+aiosqlite:///./rongchuang.db`
+- `DB_BACKEND=mysql` 时：`mysql+asyncmy://{user}:{password}@{host}:{port}/{db}?charset=utf8mb4`
 
 ### 3.8 数据库迁移（Alembic）
 
@@ -536,18 +540,20 @@ raise BizException(code=10001, message="验证码不存在或已过期")
 
 ```bash
 # 1. 创建Python环境
-conda create -n chenguang python=3.13
-conda activate chenguang
+conda create -n rongchuang python=3.13
+conda activate rongchuang
 
 # 2. 安装依赖
 pip install -r requirements.txt
 
 # 3. 配置环境变量
 cp .env.example .env
-# 编辑 .env，填入MySQL和Redis连接信息
+# 本地默认 SQLite + fakeredis，无需任何外部服务，直接下一步
+# （正式部署：.env 设 DB_BACKEND=mysql 并填入 MySQL/Redis 连接信息）
 
-# 4. 执行数据库迁移
-alembic upgrade head
+# 4. 初始化数据库（推荐：Windows 直接双击 start.bat，会自动完成建库+灌演示数据）
+python bootstrap_db.py     # 建库 + 灌演示数据（幂等，重复执行安全）
+python init_data.py        # 仅灌演示数据
 
 # 5. 启动
 uvicorn src.main:app --port 8080 --reload
@@ -601,33 +607,20 @@ npm run dev    # 默认Mock模式，访问 http://localhost:5173
 
 ---
 
-## 九、待实现功能清单
+## 九、校准说明（2026-12 更新）
 
-### 后端待实现模块
+### 已实现模块（与 UI/Mock 对应的后端）
+以下 11 个模块在 `src/modules/` 下均有 model、schema、repository、service、api 五件套，76 条路由已挂在 `/api/v1`：
+- 用户、角色、权限、认证、验证码（RBAC 核心）
+- Agent、模型、模型供应商、Prompt、知识库、工具（业务模块）
 
-以下模块前端UI和Mock数据已就绪，需要后端实现对应的 API → Service → Repository → Model：
+### 真正未实现
+- **对话日志** 模块：`src/modules/` 下无 `conversation/` 目录，UI 页面无对应后端
+- **数据统计/分析** 模块：无 `analytics/`、`dashboard/`、`statistics/` 等目录
+- **系统管理扩展**：API Key、审计日志、告警规则、系统配置 —— 无对应模块
 
-1. **Agent管理**：Agent CRUD、版本管理、启动/停止、发布、测试、监控
-2. **模型管理**：模型 CRUD、供应商管理、连接测试
-3. **Prompt管理**：Prompt CRUD、版本管理、发布、测试
-4. **知识库管理**：知识库 CRUD、文档上传/处理、分段管理、检索测试、重新索引
-5. **工具管理**：工具注册/CRUD、测试、启用/禁用、调用日志
-6. **对话日志**：对话列表/详情、标注、导出
-7. **数据统计**：用量统计、费用分析、效果评估
-8. **系统管理扩展**：API Key管理、审计日志、告警规则、系统配置
-
-### 前端待完善
-
-1. ~~**API客户端增强**：添加 Authorization header（JWT token注入）~~ ✅ 已完成
-2. ~~**登录页对接**：调用真实 `/api/v1/auth/login`，存储token~~ ✅ 已完成
-3. ~~**路由守卫**：未登录重定向到 `/login`~~ ✅ 已完成
-4. ~~**错误处理**：统一处理 401（token过期）→ 跳转登录~~ ✅ 已完成
-5. ~~**用户管理页对接**：`/system/users` 对接真实后端 CRUD + 分配角色 + 分页~~ ✅ 已完成
-6. ~~**角色管理页对接**：`/system/roles` 对接真实后端 CRUD + 分配权限 + 分页~~ ✅ 已完成
-7. ~~**权限管理页**：`/system/permissions` 完整 CRUD + 分页 + 模块分类~~ ✅ 已完成
-8. ~~**业务模块页面对接**：Agent/Prompt/Knowledge/Tool 的创建、详情、版本管理页面全部使用新 API 类型~~ ✅ 已完成
-9. **表单校验**：集成 React Hook Form + Zod
-10. **图表集成**：集成 Recharts 展示趋势图
+### 授权缺口（阻塞多用户真实使用）
+76 条业务路由中仅 2 处挂了 `Depends(get_current_user)`（knowledge/api.py:85、user/api.py:48），其余路由无任何鉴权依赖。V2 PRD 目标是补全接口级授权（`require_permission` 依赖工厂、细粒度权限编码），详见 `docs/prd/PROJECT_SPEC_V2.md`。
 
 ---
 

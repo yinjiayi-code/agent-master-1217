@@ -28,6 +28,10 @@ share/python-wheels/
 *.egg
 MANIFEST
 
+# app/src/lib 是前端源码目录（shadcn 组件依赖 @/lib/utils），不能被上面的 lib/ 规则误伤
+!app/src/lib/
+!app/src/lib/**
+
 # PyInstaller
 #  Usually these files are written by a python script from a template
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
@@ -151,5 +155,15 @@ probe.txt
 logs/
 *.log
 debug.log
-chenguang.db
-chenguang.db-journal
+rongchuang.db
+rongchuang.db-journal
+# SQLite 备份与临时文件（bootstrap_db.py 自愈时会生成 rongchuang.db.bak_<时间戳>）
+rongchuang.db.bak_*
+*.db-wal
+*.db-shm
+# Quiet.md 工具的本机状态目录，不属于仓库
+.quiet/
+# 任意位置的 docker 数据目录（含仓库副本内的嵌套路径），绝不能入库：MySQL 数据、TLS 私钥、Redis dump
+**/docker/docker/
+# 临时调试脚本，不入库
+_tmp_check_perms.py

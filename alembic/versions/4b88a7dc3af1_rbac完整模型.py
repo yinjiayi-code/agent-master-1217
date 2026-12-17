@@ -25,9 +25,9 @@ def upgrade() -> None:
     sa.Column('code', sa.String(length=100), nullable=False, comment='权限编码'),
     sa.Column('name', sa.String(length=100), nullable=False, comment='权限名称'),
     sa.Column('description', sa.String(length=200), nullable=True, comment='权限描述'),
-    sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
-    sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='创建时间'),
-    sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='更新时间'),
+    sa.Column('id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), autoincrement=True, nullable=False),
+    sa.Column('created_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='创建时间'),
+    sa.Column('updated_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='更新时间'),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('code')
     )
@@ -35,22 +35,22 @@ def upgrade() -> None:
     sa.Column('code', sa.String(length=100), nullable=False, comment='角色编码'),
     sa.Column('name', sa.String(length=100), nullable=False, comment='角色名称'),
     sa.Column('description', sa.String(length=200), nullable=True, comment='角色描述'),
-    sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
-    sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='创建时间'),
-    sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False, comment='更新时间'),
+    sa.Column('id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), autoincrement=True, nullable=False),
+    sa.Column('created_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='创建时间'),
+    sa.Column('updated_at', sa.DateTime(), server_default=sa.func.now(), nullable=False, comment='更新时间'),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('code')
     )
     op.create_table('role_permissions',
-    sa.Column('role_id', sa.BigInteger(), nullable=False),
-    sa.Column('permission_id', sa.BigInteger(), nullable=False),
+    sa.Column('role_id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), nullable=False),
+    sa.Column('permission_id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), nullable=False),
     sa.ForeignKeyConstraint(['permission_id'], ['permissions.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['role_id'], ['roles.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('role_id', 'permission_id')
     )
     op.create_table('user_roles',
-    sa.Column('user_id', sa.BigInteger(), nullable=False),
-    sa.Column('role_id', sa.BigInteger(), nullable=False),
+    sa.Column('user_id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), nullable=False),
+    sa.Column('role_id', sa.BigInteger().with_variant(sa.Integer, "sqlite"), nullable=False),
     sa.ForeignKeyConstraint(['role_id'], ['roles.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('user_id', 'role_id')

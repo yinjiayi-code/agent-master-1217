@@ -1,7 +1,7 @@
-# chenguang-agent-platform
+# rongchuang-agent-platform
 
 #### 介绍
-《辰光Agent平台》是企业内部整合、管理各种大模型与Agent的基础平台
+《融创Agent平台》是企业内部整合、管理各种大模型与Agent的基础平台
 
 #### 软件架构
 软件架构说明
@@ -11,9 +11,9 @@
 
 ```sh
 # 创建环境
-conda create -n chenguang python=3.13
+conda create -n rongchuang python=3.13
 # 激活环境
-conda activate chenguang
+conda activate rongchuang
 
 # 安装依赖
 pip install -r requirements.txt

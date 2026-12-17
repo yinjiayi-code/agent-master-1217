@@ -1,0 +1,6 @@
+# start.bat 必须是 GBK 编码 + CRLF 换行，任何情况下都不允许 git 做换行符规范化
+# （core.autocrlf=true 会在 git add 时把 CRLF 转成 LF，导致 CMD 解析错乱）
+start.bat -text
+
+# requirements.txt 是 UTF-16 LE + BOM，按二进制对待，避免被转码
+requirements.txt -text
