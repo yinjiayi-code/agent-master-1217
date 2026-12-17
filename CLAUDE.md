@@ -8,14 +8,16 @@
 
 **后端 (FastAPI + Python 3.13)** 位于 `src/`：
 - `core/` — 共享基础设施：配置 (pydantic-settings)、依赖注入 (`deps.py`：`get_db`、`get_current_user`、`PageParams`)、异常、日志、基类 (Model、Repository、Schema)
-- `infra/` — 数据库 (SQLAlchemy 2.0 async)、缓存、MinIO 客户端。本地开发免 Docker：`config.py:DATABASE_URL` 硬编码 `sqlite+aiosqlite:///./chenguang.db`，缓存用 fakeredis（内存实现，接口与 Redis 一致）；`docker/docker-compose.yaml` 仅提供可选的 MySQL/Redis/MinIO 真实服务
+- `infra/` — 数据库 (SQLAlchemy 2.0 async)、缓存、MinIO 客户端。本地开发免 Docker：`config.py:DATABASE_URL` 硬编码 `sqlite+aiosqlite:///./rongchuang.db`，缓存用 fakeredis（内存实现，接口与 Redis 一致）；`docker/docker-compose.yaml` 仅提供可选的 MySQL/Redis/MinIO 真实服务
 - `modules/` — 功能模块 (user、auth、captcha、permission、role、provider、model、prompt、knowledge、tool、agent)，每个模块五件套：`model.py` (ORM)、`schema.py` (Pydantic)、`repository.py`、`service.py`、`api.py`；全部路由挂载在 `/api/v1` 前缀下
 - `middlewares/` (LoggingMiddleware)、`utils/` (jwt_utils、password_utils)、`main.py` (应用工厂：lifespan、CORS、路由注册、异常处理器)
 
 **前端 (React 19 + TypeScript + Vite)** 位于 `app/`：
 - `src/pages/` 模块页面、`src/services/` API 层 (`VITE_USE_MOCK` 切换 mock/真实)、`src/components/ui/` shadcn/Radix 组件、`src/layouts/` DashboardLayout；路径别名 `@/*` → `./src/*`
 
-**引导脚本** (根目录)：`start.bat` 一键启动、`bootstrap_db.py` 建库/迁移/损坏时备份重建、`init_data.py` 演示数据 (幂等)。演示账号 `admin` / `123456`。`start.bat` 必须保持 **GBK 编码 + CRLF 换行**，否则 CMD 解析错乱。
+**引导脚本** (根目录)：`start.bat` 一键启动、`bootstrap_db.py` 建库/迁移/损坏时备份重建、`init_data.py` 演示数据 (幂等)。演示账号 `admin` / `123456`。`start.bat` 必须保持 **GBK 编码 + CRLF 换行**，否则 CMD 解析错乱；改动它要用能保留编码的方式（例如 Python 以 `encoding='gbk', newline=''` 读写），不要按 UTF-8 写入。
+
+- `start.bat` 第 [1/5] 步会真正执行一次 `.venv\Scripts\python.exe` 来验活，而不是只判断文件是否存在：venv 的 python.exe 绑定创建它的解释器绝对路径，项目被整体拷到另一台机器后会出现"文件在、跑不起来"（退出码 103），此时脚本自动删除并重建 `.venv`。
 
 ### 构建、测试与开发命令
 
@@ -31,6 +33,7 @@
 | 生成数据库迁移 | `alembic revision --autogenerate -m "msg"` |
 | 应用数据库迁移 | `alembic upgrade head`（`env.py` 复用 `settings.DATABASE_URL`） |
 | 启动可选基础设施 | `docker compose -f docker/docker-compose.yaml up -d` |
+| 产物入库：审核 → 提交 → 推送 (项目级通用命令) | `rongchuang-review-commit-push`（见"项目级通用命令"一节） |
 
 ### 代码风格与命名约定
 
@@ -55,6 +58,8 @@
 ### 环境与配置
 
 - 复制 `.env.example` → `.env`；设置经 `BaseSettings` 加载，`core/config.py:get_settings()` 为 `lru_cache` 单例
+- `requirements.txt` 是 **UTF-16 LE + BOM**（PowerShell 重定向留下的），pip 能正常解析；用脚本改它要按同一编码读写，按 UTF-8 读会直接报解码失败
+- 对象存储依赖 `minio`（`src/infra/minio_client.py` 在模块顶层 import，缺失会让后端启动即崩）。本地没有跑 MinIO 服务时不影响启动：`main.py` 的 `ensure_bucket_exists()` 包在 try/except 里，只会记一条日志、后端照常就绪，仅知识库文件上传不可用
 - 前端：`app/.env.local` 当前设 `VITE_API_BASE=http://localhost:8080/api/v1`、`VITE_USE_MOCK=false`（代码默认值为 `/api`，且 USE_MOCK 仅在显式为 `'false'` 时关闭）
 
 ### 关键模式
@@ -64,6 +69,18 @@
 - **版本控制**：Agent 用语义化版本字符串 (`v1.0`)；发布创建 `AgentVersion` 快照
 - **认证**：JWT 置于 `Authorization: Bearer <token>`，在 `deps.py:get_current_user()` 验证
 - **分页**：`PageParams` → `PageResult<T>` (items、total、page、page_size)
+
+## 项目级通用命令：`rongchuang-review-commit-push`
+
+以后**所有生成的产物**都要走这条入库流程；用户只需给出这一条命令。定义在 `.claude/commands/rongchuang-review-commit-push.md`，两个审核子智能体定义在 `.claude/agents/`。
+
+1. **双子智能体并行审核**（必须在同一条消息里同时发起，不可串行、不可合并成一个）：
+   - `AI-Review-Agent`（`.claude/agents/AI-Review-Agent.md`）——"你帮我审查一遍"：实现者/工程视角，查正确性、项目规范一致性、破坏性风险、安全、测试、提交卫生。
+   - `My-Review-Agent`（`.claude/agents/My-Review-Agent.md`）——"我自己审查一遍"：需求方验收视角，查需求是否逐条兑现、范围外改动、可用性、与现有系统契合、上库风险。
+   - 给两者的 brief 一致且**不含主智能体的结论**，保证两路审核独立。
+   - **两方均 PASS 才允许提交**；任一方 FAIL 则停止，先汇报阻塞问题并修复，未经用户同意不得带 FAIL 提交。
+2. **提交到本地 git**：commit 消息**由用户指定**，未给出时必须询问，禁止自行编造；提交前排除临时文件、数据库文件、密钥等不应入库的内容；消息风格为单行中文摘要。
+3. **推送到远程 GitHub**：`git push origin <当前分支>`，远程 `origin` = `https://github.com/zhouzhengjeff/agent-master-1217.git`。
 
 ## Claude Code 配置
 
@@ -88,3 +105,5 @@
 - `README.md`：项目说明
 - `AGENTS.md`：仓库指南（与本文件同步维护，改动需两边一致）
 - `settings.example.json`：Claude Code 配置模板
+- `.claude/commands/rongchuang-review-commit-push.md`：产物入库命令（审核 → 提交 → 推送）
+- `.claude/agents/AI-Review-Agent.md`、`.claude/agents/My-Review-Agent.md`：并行审核子智能体定义
