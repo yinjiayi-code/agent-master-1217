@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>融创Agent平台 UI 原型 · 索引</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <main id="page">
+    <div class="idx-wrap">
+      <div class="idx-head">
+        <div class="logo-mark" style="width:44px;height:44px;border-radius:11px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L21 12"/><path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L21 17"/></svg>
+        </div>
+        <div class="ph-text">
+          <h1>融创Agent平台 · UI 原型</h1>
+          <p class="idx-sub">商用科技风格的静态交互原型，覆盖平台 27 个页面视图（23 个页面文件 + Agent 的 4 个 hash 子视图）。纯 HTML + CSS + JavaScript，无构建依赖、无第三方运行时依赖，双击或经任意静态服务器即可浏览。</p>
+        </div>
+      </div>
+
+      <div class="idx-meta">
+        <span class="chip">27 个视图</span>
+        <span class="chip">浅蓝主题</span>
+        <span class="chip">SVG 图表</span>
+        <span class="chip">RBAC 角色模拟</span>
+        <span class="chip">截图见 screenshots/</span>
+      </div>
+
+      <section class="idx-group">
+        <h2>入口与个人</h2>
+        <p class="g-sub">登录、工作台与个人中心页面。</p>
+        <div class="idx-grid" id="g-entry"></div>
+      </section>
+
+      <section class="idx-group">
+        <h2>业务模块</h2>
+        <p class="g-sub">Agent / 模型 / Prompt / 知识库 / 工具 五大业务域。</p>
+        <div class="idx-grid" id="g-biz"></div>
+      </section>
+
+      <section class="idx-group">
+        <h2>对话与统计</h2>
+        <p class="g-sub">对话日志、执行链路追踪与数据统计。</p>
+        <div class="idx-grid" id="g-data"></div>
+      </section>
+
+      <section class="idx-group">
+        <h2>系统管理</h2>
+        <p class="g-sub">用户、角色、权限、密钥、审计、告警与系统配置。</p>
+        <div class="idx-grid" id="g-system"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/icons.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>
