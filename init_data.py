@@ -15,6 +15,7 @@ from src.modules.knowledge.model import KnowledgeBase, Document, Segment
 from src.modules.tool.model import Tool
 from src.modules.agent.model import Agent, AgentVersion
 from src.utils.password_utils import hash_password
+from src.utils.crypto_utils import encrypt_api_key
 from src.modules.rbac import model as rbac_model
 from src.modules.rbac.repository import RbacRepository
 
@@ -514,7 +515,9 @@ async def seed_providers_and_models(db) -> None:
         return
     providers: list[ModelProvider] = []
     for p in PROVIDER_DEFS:
-        provider = ModelProvider(**p)
+        # api_key 与接口写入同一口径加密（D5）：种子直插 ORM 会绕过 ProviderService，
+        # 不在这里加密就会让"新库 api_key 全是明文"与文档声明不符
+        provider = ModelProvider(**{**p, "api_key": encrypt_api_key(p["api_key"])})
         db.add(provider)
         providers.append(provider)
     await db.flush()

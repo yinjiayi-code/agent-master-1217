@@ -98,7 +98,8 @@ ROLE_DEFS: tuple[tuple[str, str, str], ...] = (
 
 # operator（37 条）：业务模块全部非删除权限 + 系统三件套只读。
 # 裁定 D-05：不含任何 `:delete` 编码（PRD 验收清单明确 operator 不可删除 Agent，
-# 本文把这条统一规则推广到全部业务模块）；ledger R-02 记录了与 PRD V3 §5.7（44 条）的分歧。
+# 本文把这条统一规则推广到全部业务模块）。与 PROJECT_SPEC_V3 §5.7 的 44 条口径不同
+# （那份只排除 agent:delete），以 overview-plan D-05 为准。
 OPERATOR_PERMISSION_CODES: frozenset[str] = frozenset({
     # agent（7）：不含 agent:delete
     "agent:read", "agent:create", "agent:update", "agent:run",
@@ -120,9 +121,9 @@ OPERATOR_PERMISSION_CODES: frozenset[str] = frozenset({
 })
 
 # viewer（12 条）：各模块读权限 + 系统三件套只读。
-# 数量按编码集合计（ledger R-01：overview §6 把 12 条误标为 13，
-# 以两份文档一致的编码集合为准）；含 knowledge:document:read（PRD V3 §12 第 11 条补授，
-# 否则 viewer 打开知识库详情的文档 Tab 会 403）。
+# overview §6 的表格把权限数标成 13、其下枚举实际只有 12 条（数量笔误），
+# 以枚举出的编码集合与 PROJECT_SPEC_V3 §5.7 为准；含 knowledge:document:read
+# （PRD V3 §12 第 11 条补授，否则 viewer 打开知识库详情的文档 Tab 会 403）。
 VIEWER_PERMISSION_CODES: frozenset[str] = frozenset({
     "agent:read", "agent:version",
     "model:read",

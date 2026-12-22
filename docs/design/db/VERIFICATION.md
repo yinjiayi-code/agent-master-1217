@@ -61,7 +61,7 @@ C3/C4 副本验证流程：`docs/design/db/_scratch/run_alembic_on_copy.py`（�
 
 ## 6. 回归测试
 
-`pytest`（当前基线）：**143 passed / 1 skipped**。skip 为 `test_file_uploader.py`（依赖本机 MinIO 与另一台机器的样例文件）；`test_jwt.py::test_my_token` 的硬编码过期 token 已改为现场签发。
+`pytest`（当前基线）：**148 passed / 1 skipped**。skip 为 `test_file_uploader.py`（依赖本机 MinIO 与另一台机器的样例文件）；`test_jwt.py::test_my_token` 的硬编码过期 token 已改为现场签发。
 
 ## 7. D5：`api_key` 加密回填
 
