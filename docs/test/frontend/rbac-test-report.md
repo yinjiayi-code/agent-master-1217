@@ -44,6 +44,14 @@ RBAC 前端授权实现已完成：权限目录、权限缓存、Mock 权限注�
 - 未新增测试依赖。
 - `npm run build` / `npm run lint` 的历史类型债（mock 层与 `services/types` 迁移不一致）本次不修，已与用户确认；不影响 `npm run dev` 与授权链路运行。
 
+### 遗留项（需单独排期，本批未做）
+
+| 遗留 | 说明 |
+|---|---|
+| 菜单/按钮可见性缺浏览器级证据 | 现有证据是 `npm run test:rbac` 的脚本级断言 + 静态审计；`frontend-menu-guard-plan` Task 2 要求的"撤掉 viewer 的 `knowledge:read` 后重登看菜单消失"尚无浏览器实录 |
+| `create_all` 建库与迁移不同构 | ORM 未表达 C3 的 12 条 CHECK 与 C2 的两条部分唯一索引，`bootstrap_db.build_fresh()` 建出的库只有外键 RESTRICT，与 `alembic upgrade head` 的库仍有差异 |
+| 编辑供应商会清空已加密 api_key | `Providers.tsx` 表单以空串回填并整表提交，后端把 `''` 视为"更新为 None"，只改描述也会丢 Key；加密入库后该隐患影响更大 |
+
 ## 5. 本地复现命令
 
 ```bash

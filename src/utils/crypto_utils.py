@@ -1,7 +1,7 @@
 """API Key 对称加密工具（Fernet / AES-128-CBC + HMAC）。
 
-背景见 docs/design/db/DATABASE_DESIGN.md D5 与 docs/adr/0001：
-model_providers.api_key 此前明文入库。现约定：
+背景见 docs/design/db/DATABASE_DESIGN.md D5（`docs/adr/` 下没有加密相关的 ADR，
+ADR-0001 讲的是 SQLite 外键 PRAGMA）。现约定：
 
 - 库中密文统一带 `enc:` 前缀（便于识别与向后兼容明文旧数据）
 - 密钥来自 Settings.ENCRYPTION_KEY（.env）；未配置时使用内置开发密钥并记警告，

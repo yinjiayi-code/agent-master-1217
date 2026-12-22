@@ -6,7 +6,7 @@ from src.core.deps import PageParams
 from src.modules.provider.model import ModelProvider
 from src.modules.provider.repository import ProviderRepository
 from src.modules.provider.schema import ProviderCreate, ProviderUpdate, ProviderRead
-from src.utils.crypto_utils import encrypt_api_key, decrypt_api_key
+from src.utils.crypto_utils import encrypt_api_key
 
 
 class ProviderService:
